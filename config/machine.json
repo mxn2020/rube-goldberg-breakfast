@@ -1,0 +1,75 @@
+{
+  "title": "Rube Goldberg Breakfast",
+  "missPenalty": 5,
+  "camera": {
+    "yaw": 0,
+    "distance": 10.4,
+    "narrowDistance": 15.6,
+    "height": 4.5,
+    "fov": 40,
+    "fovNarrow": 52,
+    "target": [0, 1.25, 0.2]
+  },
+  "palette": {
+    "sky": "#f6e4c4",
+    "counter": "#d0894a",
+    "wall": "#fff8ee",
+    "wood": "#8a5a32",
+    "shelf": "#e8d3a4",
+    "egg": "#f4f1e6",
+    "yolk": "#f2b21b",
+    "pan": "#3d4450",
+    "flame": "#ff7a18",
+    "toast": "#f0c27a",
+    "cup": "#f7f7f5",
+    "liquid": "#6b3a22",
+    "plate": "#e7eef2",
+    "metal": "#b9c0c8",
+    "ramp": "#c46a3a",
+    "slot": "#2a3038"
+  },
+  "steps": [
+    {
+      "id": "egg",
+      "key": "1",
+      "label": "Release egg",
+      "score": 10,
+      "hint": "Press 1 or tap Release egg. It drops onto the ramp."
+    },
+    {
+      "id": "ramp",
+      "key": "2",
+      "label": "Tip ramp",
+      "score": 15,
+      "hint": "Press 2 or tap Tip ramp so the egg slides into the pan."
+    },
+    {
+      "id": "pan",
+      "key": "3",
+      "label": "Heat pan",
+      "score": 20,
+      "hint": "Press 3 or tap Heat pan to cook the egg."
+    },
+    {
+      "id": "toaster",
+      "key": "4",
+      "label": "Load toaster",
+      "score": 15,
+      "hint": "Press 4 or tap Load toaster to drop the bread."
+    },
+    {
+      "id": "pop",
+      "key": "5",
+      "label": "Pop toast",
+      "score": 20,
+      "hint": "Press 5 or tap Pop toast to land it on the plate."
+    },
+    {
+      "id": "cup",
+      "key": "6",
+      "label": "Fill cup",
+      "score": 20,
+      "hint": "Press 6 or tap Fill cup to pour and serve breakfast."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "score": "Score",
+  "best": "Best",
+  "misses": "Misses",
+  "step": "Step",
+  "wrong": "Wrong order. That step resets.",
+  "cleared": "Breakfast is served.",
+  "restart": "Restart",
+  "again": "Cook again"
+}
