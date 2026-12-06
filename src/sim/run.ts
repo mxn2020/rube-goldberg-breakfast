@@ -23,12 +23,18 @@ export function createRun(stepCount: number): RunState {
   };
 }
 
-export function pressStep(state: RunState, index: number, steps: StepDef[], penalty: number): void {
+export function pressStep(
+  state: RunState,
+  index: number,
+  steps: StepDef[],
+  penalty: number,
+  maxMisses: number,
+): "fail" | null {
   if (state.phase !== "play" || state.locked) {
-    return;
+    return null;
   }
   if (index < 0 || index >= steps.length || index >= state.progress.length) {
-    return;
+    return null;
   }
   if (index === state.next) {
     const gained = steps[index]?.score ?? 0;
@@ -39,7 +45,7 @@ export function pressStep(state: RunState, index: number, steps: StepDef[], pena
     state.animT = 0;
     state.score += gained;
     state.note = "ok";
-    return;
+    return null;
   }
   state.misses += 1;
   state.score = Math.max(0, state.score - penalty);
@@ -49,6 +55,13 @@ export function pressStep(state: RunState, index: number, steps: StepDef[], pena
   if (index > state.next) {
     state.progress[index] = 0;
   }
+  if (state.misses >= maxMisses) {
+    state.phase = "fail";
+    state.locked = true;
+    state.note = "fail";
+    return "fail";
+  }
+  return null;
 }
 
 export function visualProgress(state: RunState, index: number): number {
@@ -67,7 +80,10 @@ export function visualProgress(state: RunState, index: number): number {
   return Math.min(1, Math.max(0, bump));
 }
 
-export function tickRun(state: RunState, dt: number): boolean {
+export function tickRun(state: RunState, dt: number): "step" | "win" | null {
+  if (state.phase !== "play") {
+    return null;
+  }
   if (state.wrongIndex >= 0) {
     state.wrongT += dt;
     if (state.wrongT >= 1.15) {
@@ -79,7 +95,7 @@ export function tickRun(state: RunState, dt: number): boolean {
     }
   }
   if (state.animIndex < 0) {
-    return false;
+    return null;
   }
   state.animT += dt;
   const span = state.animDur <= 0 ? 1 : state.animDur;
@@ -89,17 +105,17 @@ export function tickRun(state: RunState, dt: number): boolean {
   const to = state.animTo;
   state.progress[state.animIndex] = from + (to - from) * eased;
   if (u < 1) {
-    return false;
+    return null;
   }
   const doneIndex = state.animIndex;
   state.animIndex = -1;
   state.locked = false;
   state.next = doneIndex + 1;
   if (state.next < state.progress.length) {
-    return false;
+    return "step";
   }
   state.phase = "done";
   state.locked = true;
   state.note = "done";
-  return true;
+  return "win";
 }

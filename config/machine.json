@@ -6,8 +6,8 @@
     "distance": 10.4,
     "narrowDistance": 15.6,
     "height": 4.5,
-    "fov": 40,
-    "fovNarrow": 52,
+    "fov": 36,
+    "fovNarrow": 38,
     "target": [0, 1.25, 0.2]
   },
   "palette": {

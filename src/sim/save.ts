@@ -80,10 +80,19 @@ export function runFromSave(save: SaveData): RunState {
   run.next = next;
   run.score = Math.max(0, save.score);
   run.misses = Math.max(0, save.misses);
-  run.phase = next >= run.progress.length ? "done" : "play";
-  run.locked = run.phase === "done";
+  if (save.phase === "fail") {
+    run.phase = "fail";
+  } else if (next >= run.progress.length) {
+    run.phase = "done";
+  } else {
+    run.phase = "play";
+  }
+  run.locked = run.phase !== "play";
   if (run.phase === "done") {
     run.note = "done";
+  }
+  if (run.phase === "fail") {
+    run.note = "fail";
   }
   return run;
 }
@@ -110,7 +119,7 @@ function migrate(data: Partial<SaveData>): SaveData | null {
   }
   const progress = data.progress.map((value) => (typeof value === "number" ? value : 0));
   const finished = progress.every((value) => value >= 1);
-  const phase = finished ? "done" : "play";
+  const phase = data.phase === "fail" ? "fail" : finished ? "done" : "play";
   return {
     version: SAVE_VERSION,
     bestScore: numberOr(data.bestScore),

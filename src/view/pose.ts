@@ -1,10 +1,13 @@
 import * as THREE from "three";
+import { config } from "../sim/config";
 import type { RunState } from "../sim/types";
 import { visualProgress } from "../sim/run";
 import { stepIndex } from "./parts";
 import type { Parts } from "./parts";
+import { placeMarker } from "./marker";
 
-export function pose(parts: Parts, run: RunState): void {
+export function pose(parts: Parts, run: RunState, time: number): void {
+  punch(parts, run);
   const eggP = shown(run, "egg");
   const rampP = shown(run, "ramp");
   const cookP = shown(run, "pan");
@@ -22,6 +25,17 @@ export function pose(parts: Parts, run: RunState): void {
   const toastStep = loadP < 1 ? stepIndex("toaster") : stepIndex("pop");
   parts.toaster.userData.step = toastStep;
   parts.bread.userData.step = toastStep;
+  placeMarker(parts, run, time);
+}
+
+function punch(parts: Parts, run: RunState): void {
+  const id = config.steps[run.animIndex]?.id;
+  parts.egg.scale.setScalar(id === "egg" ? 1.15 : 1);
+  parts.bread.scale.setScalar(id === "toaster" || id === "pop" ? 1.15 : 1);
+  parts.ramp.scale.setScalar(id === "ramp" ? 1.08 : 1);
+  parts.pan.scale.setScalar(id === "pan" ? 1.06 : 1);
+  parts.toaster.scale.setScalar(id === "toaster" ? 1.06 : 1);
+  parts.cup.scale.setScalar(id === "cup" ? 1.06 : 1);
 }
 
 function shown(run: RunState, id: string): number {

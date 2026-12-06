@@ -14,6 +14,8 @@ export interface Parts {
   pan: THREE.Group;
   toaster: THREE.Group;
   cup: THREE.Group;
+  marker: THREE.Group;
+  glow: THREE.Mesh;
 }
 
 export function stepIndex(id: string): number {
@@ -41,7 +43,34 @@ export function makeParts(root: THREE.Group, palette: Palette): Parts {
   liquid.userData.step = stepIndex("cup");
   flame.scale.y = 0.04;
   liquid.scale.y = 0.04;
-  return { egg, yolk, ramp, flame, bread, liquid, plate, pan, toaster, cup };
+  const marker = makeMarker(root);
+  return { egg, yolk, ramp, flame, bread, liquid, plate, pan, toaster, cup, marker: marker.group, glow: marker.glow };
+}
+
+function makeMarker(parent: THREE.Object3D): { group: THREE.Group; glow: THREE.Mesh } {
+  const group = new THREE.Group();
+  const glow = new THREE.Mesh(
+    new THREE.RingGeometry(0.32, 0.5, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffd15a, side: THREE.DoubleSide, transparent: true, opacity: 0.92 }),
+  );
+  glow.rotation.x = -Math.PI / 2;
+  const arrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.14, 0.34, 10),
+    new THREE.MeshBasicMaterial({ color: 0xffe08a }),
+  );
+  arrow.rotation.x = Math.PI;
+  arrow.position.y = 0.5;
+  group.add(glow, arrow);
+  silence(group);
+  parent.add(group);
+  return { group, glow };
+}
+
+function silence(object: THREE.Object3D): void {
+  object.raycast = () => undefined;
+  for (const child of object.children) {
+    silence(child);
+  }
 }
 
 function makePan(root: THREE.Group, palette: Palette): THREE.Group {

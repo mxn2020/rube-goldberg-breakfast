@@ -3,8 +3,18 @@
   "best": "Best",
   "misses": "Misses",
   "step": "Step",
-  "wrong": "Wrong order. That step resets.",
+  "level": "Level",
+  "wrong": "Wrong order. Tap the glowing step.",
   "cleared": "Breakfast is served.",
+  "failed": "Too many misses.",
   "restart": "Restart",
-  "again": "Cook again"
+  "again": "Cook again",
+  "start": "Start",
+  "how1": "Tap the glowing step, or press its number.",
+  "how2": "Do all six steps in order.",
+  "how3": "Wrong taps are misses. Finish to serve.",
+  "scoreHelp": "Score: points for each correct step.",
+  "bestHelp": "Best: your highest score.",
+  "missHelp": "Misses: wrong taps. The limit ends the round.",
+  "legend": "Score: step points. Best: your record. Misses: wrong taps."
 }
