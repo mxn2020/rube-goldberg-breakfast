@@ -1,7 +1,23 @@
 import { config, copy } from "../sim/config";
 import type { RunState, SaveData } from "../sim/types";
 
+export interface HudView {
+  gated: boolean;
+  showHint: boolean;
+  levelId: number;
+  maxMisses: number;
+}
+
+const chips: HTMLSpanElement[] = [];
+
 export function mountHud(onStep: (index: number) => void, onRestart: () => void): void {
+  const top = must("#top");
+  for (let i = 0; i < 5; i += 1) {
+    const span = document.createElement("span");
+    chips.push(span);
+    top.append(span);
+  }
+  must("#legend").textContent = copy.legend;
   const bar = must("#bar");
   config.steps.forEach((step, index) => {
     const button = document.createElement("button");
@@ -21,57 +37,42 @@ export function mountHud(onStep: (index: number) => void, onRestart: () => void)
   restart.addEventListener("click", () => {
     onRestart();
   });
-  bar.append(restart);
-  const panel = must("#panel");
-  const heading = document.createElement("h2");
-  heading.id = "result-title";
-  const scoreLine = document.createElement("p");
-  scoreLine.id = "result-score";
-  const bestLine = document.createElement("p");
-  bestLine.id = "result-best";
-  const again = document.createElement("button");
-  again.type = "button";
-  again.id = "again";
-  again.textContent = copy.again;
-  again.addEventListener("click", () => {
-    onRestart();
+  document.body.append(restart);
+}
+
+export function paintHud(run: RunState, save: SaveData, view: HudView): void {
+  const labels = [
+    `${copy.level} ${view.levelId}`,
+    `${copy.score} ${run.score}`,
+    `${copy.best} ${save.bestScore}`,
+    `${copy.step} ${Math.min(config.steps.length, run.next + (run.phase === "done" ? 0 : 1))}/${config.steps.length}`,
+    `${copy.misses} ${run.misses}/${view.maxMisses}`,
+  ];
+  const titles = [copy.level, copy.scoreHelp, copy.bestHelp, copy.step, copy.missHelp];
+  chips.forEach((span, index) => {
+    span.textContent = labels[index] ?? "";
+    span.title = titles[index] ?? "";
   });
-  panel.append(heading);
-  panel.append(scoreLine);
-  panel.append(bestLine);
-  panel.append(again);
+  paintHint(run, view);
+  paintButtons(run, view);
+  const restart = must("#restart");
+  restart.hidden = view.gated;
 }
 
-export function paintHud(run: RunState, save: SaveData): void {
-  const top = must("#top");
-  const shown = Math.min(config.steps.length, run.next + (run.phase === "done" ? 0 : 1));
-  top.replaceChildren(
-    chip(config.title),
-    chip(`${copy.score} ${run.score}`),
-    chip(`${copy.best} ${save.bestScore}`),
-    chip(`${copy.step} ${shown}/${config.steps.length}`),
-    chip(`${copy.misses} ${run.misses}`),
-  );
-  paintHint(run);
-  paintButtons(run);
-  paintPanel(run, save);
-}
-
-function paintHint(run: RunState): void {
+function paintHint(run: RunState, view: HudView): void {
   const hint = must("#hint");
-  if (run.phase === "done") {
-    hint.textContent = copy.cleared;
+  hint.hidden = !view.showHint;
+  if (!view.showHint) {
     return;
   }
   if (run.note === "wrong") {
     hint.textContent = copy.wrong;
     return;
   }
-  const upcoming = config.steps[run.next];
-  hint.textContent = upcoming ? upcoming.hint : "";
+  hint.textContent = config.steps[run.next]?.hint ?? "";
 }
 
-function paintButtons(run: RunState): void {
+function paintButtons(run: RunState, view: HudView): void {
   const buttons = document.querySelectorAll("#bar button[data-step]");
   buttons.forEach((node) => {
     if (!(node instanceof HTMLButtonElement)) {
@@ -90,25 +91,8 @@ function paintButtons(run: RunState): void {
     if (index === run.wrongIndex) {
       node.classList.add("flash");
     }
-    node.disabled = run.phase !== "play" || run.locked;
+    node.disabled = view.gated || run.phase !== "play" || run.locked;
   });
-}
-
-function paintPanel(run: RunState, save: SaveData): void {
-  const panel = must("#panel");
-  const heading = must("#result-title");
-  const scoreLine = must("#result-score");
-  const bestLine = must("#result-best");
-  panel.hidden = run.phase !== "done";
-  heading.textContent = copy.cleared;
-  scoreLine.textContent = `${copy.score} ${run.score}. Clears ${save.clears}.`;
-  bestLine.textContent = `${copy.best} ${save.bestScore}`;
-}
-
-function chip(text: string): HTMLSpanElement {
-  const span = document.createElement("span");
-  span.textContent = text;
-  return span;
 }
 
 function must(selector: string): HTMLElement {

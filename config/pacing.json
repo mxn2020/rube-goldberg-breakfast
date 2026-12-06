@@ -1,0 +1,20 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "maxMisses": 4,
+      "animMs": 800,
+      "roundLimitMs": 60000,
+      "trials": 20,
+      "slipPercent": 0
+    },
+    {
+      "id": 2,
+      "maxMisses": 2,
+      "animMs": 800,
+      "roundLimitMs": 60000,
+      "trials": 40,
+      "slipPercent": 25
+    }
+  ]
+}

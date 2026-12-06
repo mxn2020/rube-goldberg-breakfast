@@ -50,10 +50,20 @@ export interface Texts {
   best: string;
   misses: string;
   step: string;
+  level: string;
   wrong: string;
   cleared: string;
+  failed: string;
   restart: string;
   again: string;
+  start: string;
+  how1: string;
+  how2: string;
+  how3: string;
+  scoreHelp: string;
+  bestHelp: string;
+  missHelp: string;
+  legend: string;
 }
 
 export interface SaveData {
@@ -65,12 +75,12 @@ export interface SaveData {
   score: number;
   misses: number;
   progress: number[];
-  phase: "play" | "done";
+  phase: "play" | "done" | "fail";
   counted: boolean;
 }
 
 export interface RunState {
-  phase: "play" | "done";
+  phase: "play" | "done" | "fail";
   next: number;
   score: number;
   misses: number;
